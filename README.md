@@ -97,3 +97,34 @@ subscription reaches YouTube.
 **Kyant's backdrop** — the glass engine, by **Kyant0** ([Kyant0/backdrop](https://github.com/Kyant0/backdrop)).
 
 All of it is free software; this is too. See [License](License) and [NOTICE](NOTICE).
+
+---
+
+## Signing in on a television
+
+The TV build signs in the way a television has to: **Google's device flow**, not a WebView.
+
+1. Open **Settings → Account → Sign in** on the TV.
+2. The screen shows a **QR code** and a **code**. Scan the QR with a phone, or open
+   `youtube.com/activate` and type the code.
+3. Approve on the phone. The TV picks up the token on its next poll and closes the screen itself.
+
+The access token is renewed with the refresh token kept on the device, so the TV stays signed in
+rather than asking again every hour.
+
+The OAuth client is a credential, so it is not in the tree. Either build with it:
+
+```properties
+# local.properties, or the YOUTUBE_OAUTH_CLIENT_ID / YOUTUBE_OAUTH_CLIENT_SECRET repo secrets
+youtubeOauthClientId=...
+youtubeOauthClientSecret=...
+```
+
+…or paste a client id and secret once on the sign-in screen; it is kept on the device only, and a
+client that came from the build always takes precedence.
+
+## Building the APK
+
+`.github/workflows/build-apk.yml` builds the release APK on every push to `main` and on demand
+(Actions → Build APK → Run workflow). The artifact is `PebbleTube-1.0.4-final`, containing one
+universal APK so there is nothing to install twice.
