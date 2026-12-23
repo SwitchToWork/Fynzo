@@ -3,6 +3,36 @@
 Everything that has shipped in PebbleTube. The app reads the same notes from
 `app/src/main/assets/changelog/`, under Settings → About → Changelog.
 
+## 1.0.0 — 2026-12-23
+
+The television release: signing in on a TV, working end to end.
+
+### Signing in on a TV
+
+- **The button opens Google's page**, the same `YoutubeLoginScreen` the phone opens — Google's real
+  login in a WebView, and the session it leaves signs the app in. Nothing to configure first.
+- **The remote drives the page**: the WebView takes focus on open, so the D-pad moves through the
+  form instead of being swallowed.
+- **A code path for a stubborn WebView**: a QR to scan and a code to enter at `youtube.com/activate`,
+  set in the largest type on the screen.
+- **The account stays signed in.** The refresh token is stored on the device and used to renew the
+  access token, so a TV does not ask for a code every hour.
+- **Every state is reported** — asking, waiting, slow down, expired, declined, signed in — instead of
+  a silent `null`.
+
+### Fixed
+
+- **The TV sign-in button did nothing at all.** `TvSettings` passed neither `onOpenSignIn` nor
+  `onOpenDeviceSignIn` to `SettingsHost`, and both default to an empty lambda. Both are wired now:
+  "Sign in" opens the WebView page, the code entry opens the device flow.
+- **A build without an OAuth client** failed silently; the screen now says so and still offers the
+  WebView path, which needs nothing from the build.
+
+### Housekeeping
+
+- **Dependabot is off** for this repository: its PR builds were filling the runner queue and cancelling
+  the builds that mattered.
+
 ## 1.0.4.1 — 2026-12-16
 
 The account working in both directions, and the player tidied.

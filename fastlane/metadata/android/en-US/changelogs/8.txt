@@ -1,0 +1,6 @@
+- TV: sign in opens Google's page, the same one the phone shows
+- TV: the login page answers the remote
+- TV: sign in with a QR code and a code at youtube.com/activate
+- TV: stays signed in — the refresh token is kept
+- TV: every step of sign-in reports what it is doing
+- Fixed: the TV sign-in button did nothing when pressed

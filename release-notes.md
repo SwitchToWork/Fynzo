@@ -1,35 +1,23 @@
-## PebbleTube 1.0.3
+## PebbleTube 1.0.0 — the television release
 
-Everything since 1.0.1.
+Signing in on a TV, working end to end.
 
 ### New
 
-- **What's New, once per build.** The first launch after an update opens a page with the real
-  switches for what changed — not a list. Try a feature there and it stays on.
-- **Classic design** (Appearance). One switch puts the app back in 1.0.1's language: flat rows, no
-  rounded containers.
-- **Google Sans Flex** joins the font choices.
-- **Adaptive player size** is a switch again, off by default.
-
-### Better
-
-- Every chip row — Home, Search, Channel, Library, History, Explore, Music, Subscriptions — sits in
-  the same card, at the same gutter.
-- The watch page: comments are their own container again, and the page's sections stack in order.
-- Each comment is its own slab with a seam, so a thread reads as a list.
-- Shorts grids use the page gutter; Shorts posters take the card corner.
-- The channel's two chip rows have air between them and inside their cards.
-- The seek bar stops inside the player's corners.
-- The player's back control is a chevron again; the top bar's arrow is bare.
+- **Sign in on the television.** The button opens Google's sign-in page — the same screen the phone
+  opens — and the session it leaves signs the app in.
+- **The remote drives the login page.** The view takes focus on open, so the D-pad works.
+- **Sign in with a code.** A QR to scan and a code for `youtube.com/activate`, for a TV whose WebView
+  Google turns away.
+- **Stays signed in.** The refresh token is kept, so the TV does not ask again an hour later.
 
 ### Fixed
 
-- The comment preview drew outside its card — its text was unconstrained and its emoji were drawn
-  in a separate layer.
-- The Subscriptions tab icon was drawn outside its own box, so it showed as nothing.
-- The channel card lost its picture when it scrolled out of view and back.
+- **The TV sign-in button did nothing.** No handler was passed to the settings host on TV, so the tap
+  ran an empty action.
+- **A build with no OAuth client** now says so instead of failing silently.
 
-### Notes
+### Everything else
 
-- The APK is signed with the debug key, so it installs over earlier builds of the same key.
-- Sign-in is built but not in this APK: it lands in the next build, once its settings page is in.
+The phone build is unchanged and ships alongside it: profiles, linked devices, music, downloads, the
+Material 3 Expressive TV home, and the Pebble design language throughout.
