@@ -476,6 +476,7 @@ class PlayerPreferences(
 
         /** The token the device-authorisation flow returns. A second kind of credential beside the cookie. */
         val YOUTUBE_ACCESS_TOKEN = stringPreferencesKey("youtube_access_token")
+        val YOUTUBE_REFRESH_TOKEN = stringPreferencesKey("youtube_refresh_token")
         val COMMENT_GIFS_ENABLED = booleanPreferencesKey("comment_gifs_enabled")
         val TIMED_COMMENTS_FOLLOW = booleanPreferencesKey("timed_comments_follow")
 
@@ -4366,6 +4367,17 @@ class PlayerPreferences(
     suspend fun setYoutubeAccessToken(token: String) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.YOUTUBE_ACCESS_TOKEN] = token
+        }
+    }
+
+    /** The half that survives: an access token lasts about an hour, a refresh token does not. */
+    val youtubeRefreshToken: Flow<String> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.YOUTUBE_REFRESH_TOKEN].orEmpty() }
+
+    suspend fun setYoutubeRefreshToken(token: String) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.YOUTUBE_REFRESH_TOKEN] = token
         }
     }
 

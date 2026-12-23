@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -34,18 +35,21 @@ import com.pebblify.youtube.R
 import com.pebblify.youtube.data.account.OAuthStore
 import com.pebblify.youtube.innertube.OAuthConfig
 import com.pebblify.youtube.ui.screens.account.DeviceSignInViewModel
+import com.pebblify.youtube.ui.screens.sync.QrCodeImage
 import com.pebblify.youtube.ui.tv.components.TvScreenFrame
+import kotlinx.coroutines.delay
 
 /**
- * Signing in on a television, with a remote.
+ * Signing in on a television.
  *
  * A TV has no browser worth opening, which is why Google's device flow exists: the app shows a code,
- * the reader approves it on a phone, and the token that comes back is the credential. This screen is
- * that flow, sized for a screen across the room — the code is the biggest thing on it.
+ * the reader approves it on a phone, and the token that comes back *is* the credential. This screen is
+ * that flow, sized for a screen across the room — a QR code to scan, the code itself in the largest
+ * type on the page, and one line telling the reader what to do next.
  *
- * The one thing it will not do is stay silent. A build made without an OAuth client used to show a
- * sign-in button that did nothing at all; here the screen says there is no client, and takes one:
- * paste it once and it is remembered on the device.
+ * It never stays silent. A build made without an OAuth client used to show a sign-in button that did
+ * nothing at all; here the screen says there is no client, and takes one — pasted once, remembered on
+ * the device.
  */
 @Composable
 fun TvSignInScreen(
@@ -57,90 +61,138 @@ fun TvSignInScreen(
     var clientId by remember { mutableStateOf("") }
     var clientSecret by remember { mutableStateOf("") }
     var configured by remember { mutableStateOf(OAuthConfig.isConfigured) }
-    val focus = remember { FocusRequester() }
+    val primary = remember { FocusRequester() }
 
-    LaunchedEffect(configured) {
-        if (configured) focus.requestFocus()
+    LaunchedEffect(configured, state.code) {
+        if (configured) runCatching { primary.requestFocus() }
+    }
+    // Signed in: hold the confirmation long enough to be read, then go back to where they were.
+    LaunchedEffect(state.signedIn) {
+        if (state.signedIn) {
+            delay(1_800)
+            onClose()
+        }
     }
 
     TvScreenFrame {
         Column(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .widthIn(max = 720.dp)
-                .padding(horizontal = 48.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .widthIn(max = 760.dp)
+                .padding(horizontal = 56.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
                 text = stringResource(R.string.account_sign_in),
                 style = MaterialTheme.typography.headlineMedium,
             )
 
-            if (!configured) {
-                Text(
-                    text =
-                        "This build has no OAuth client, so YouTube cannot hand out a code. " +
-                            "Create a TV client in Google Cloud, then paste its id and secret here once — " +
-                            "they are kept on this device only.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                OutlinedTextField(
-                    value = clientId,
-                    onValueChange = { clientId = it },
-                    label = { Text("Client id") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = clientSecret,
-                    onValueChange = { clientSecret = it },
-                    label = { Text("Client secret") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(
-                        onClick = {
-                            if (clientId.isNotBlank() && clientSecret.isNotBlank()) {
-                                OAuthStore.save(context, clientId, clientSecret)
-                                configured = true
-                                viewModel.start()
-                            }
-                        },
-                        modifier = Modifier.focusRequester(focus),
-                    ) { Text("Save and get a code") }
-                    OutlinedButton(onClick = onClose) { Text("Close") }
-                }
-            } else {
-                if (state.code != null) {
+            when {
+                state.signedIn -> {
                     Text(
-                        text = state.code!!,
-                        style = MaterialTheme.typography.displayMedium.copy(fontFamily = FontFamily.Monospace),
+                        text = "Signed in.",
+                        style = MaterialTheme.typography.displaySmall,
                     )
                     Text(
-                        text = "Open youtube.com/activate on your phone and enter this code.",
+                        text = "This TV is now using your YouTube account.",
                         style = MaterialTheme.typography.bodyLarge,
                     )
+                    OutlinedButton(onClick = onClose) { Text("Done") }
                 }
-                if (state.status.isNotBlank()) {
-                    Text(text = state.status, style = MaterialTheme.typography.bodyMedium)
+
+                !configured -> {
+                    Text(
+                        text =
+                            "This build has no OAuth client, so YouTube cannot hand out a code. " +
+                                "Create a TV client in Google Cloud, then paste its id and secret here once — " +
+                                "they are kept on this device only.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    OutlinedTextField(
+                        value = clientId,
+                        onValueChange = { clientId = it },
+                        label = { Text("Client id") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = clientSecret,
+                        onValueChange = { clientSecret = it },
+                        label = { Text("Client secret") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Button(
+                            onClick = {
+                                if (clientId.isNotBlank() && clientSecret.isNotBlank()) {
+                                    OAuthStore.save(context, clientId, clientSecret)
+                                    configured = true
+                                    viewModel.start()
+                                }
+                            },
+                            modifier = Modifier.focusRequester(primary),
+                        ) { Text("Save and get a code") }
+                        OutlinedButton(onClick = onClose) { Text("Close") }
+                    }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(
-                        onClick = { viewModel.start() },
-                        modifier = Modifier.focusRequester(focus),
-                    ) { Text(if (state.code == null) "Get a code" else "New code") }
-                    OutlinedButton(onClick = onClose) { Text("Close") }
-                }
-                if (!OAuthConfig.isFromBuild) {
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = {
-                            OAuthStore.clear(context)
-                            configured = false
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                    ) { Text("Forget the client on this device") }
+
+                else -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        // The code as a QR: point a phone at it and Google's page opens with the code
+                        // already in it. This is the closest a TV gets to a login page of its own.
+                        if (state.code != null) {
+                            QrCodeImage(
+                                text = "${state.verificationUrl}?user_code=${state.code}",
+                                modifier = Modifier
+                                    .size(220.dp)
+                                    .padding(4.dp),
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                text = "On your phone, open",
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            Text(
+                                text = "youtube.com/activate",
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                            Text(
+                                text = "and enter this code",
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            if (state.code != null) {
+                                Text(
+                                    text = state.code!!,
+                                    style = MaterialTheme.typography.displayLarge.copy(fontFamily = FontFamily.Monospace),
+                                )
+                            }
+                            if (state.status.isNotBlank()) {
+                                Text(
+                                    text = state.status,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Button(
+                            onClick = { viewModel.start() },
+                            modifier = Modifier.focusRequester(primary),
+                            shape = RoundedCornerShape(12.dp),
+                        ) { Text(if (state.code == null) "Get a code" else "New code") }
+                        OutlinedButton(onClick = onClose) { Text("Close") }
+                        if (!OAuthConfig.isFromBuild) {
+                            OutlinedButton(
+                                onClick = {
+                                    OAuthStore.clear(context)
+                                    configured = false
+                                },
+                            ) { Text("Forget the client") }
+                        }
+                    }
                 }
             }
         }

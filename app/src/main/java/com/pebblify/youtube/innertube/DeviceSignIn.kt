@@ -10,6 +10,25 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
+/** The pair a device flow ends with: the token used now, and the one that renews it. */
+data class DeviceToken(
+    val accessToken: String,
+    val refreshToken: String?,
+)
+
+/** One poll's outcome, so the screen can tell "not yet" from "wrong" instead of guessing. */
+sealed interface PollResult {
+    data class Approved(val token: DeviceToken) : PollResult
+
+    data object Pending : PollResult
+
+    data object SlowDown : PollResult
+
+    data object Expired : PollResult
+
+    data object Denied : PollResult
+}
+
 /** What YouTube hands back when a device asks to be signed in. */
 data class DeviceCode(
     val userCode: String,
@@ -87,8 +106,8 @@ object DeviceSignIn {
      * One poll. Returns the access token once the code has been approved, null while it is still
      * pending — the caller keeps polling on [DeviceCode.intervalSeconds].
      */
-    fun pollToken(deviceCode: String): String? {
-        if (!isConfigured) return null
+    fun pollToken(deviceCode: String): PollResult {
+        if (!isConfigured) return PollResult.Pending
         val body =
             """{"code":"$deviceCode","client_id":"${OAuthConfig.clientId}",""" +
                 """"client_secret":"${OAuthConfig.clientSecret}",""" +
@@ -103,10 +122,26 @@ object DeviceSignIn {
                 .header("Referer", "https://www.youtube.com/tv")
                 .build()
         val text = http.get().newCall(request).execute().use { it.body?.string().orEmpty() }
-        val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
+        val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return PollResult.Pending
+        // The endpoint answers a device that is still waiting with an error *code*, not an HTTP error.
+        when (root.str("error")) {
+            "authorization_pending" -> return PollResult.Pending
+            "slow_down" -> return PollResult.SlowDown
+            "expired_token" -> return PollResult.Expired
+            "access_denied" -> return PollResult.Denied
+        }
         // The device endpoint hands back a refresh token; the access token is a second exchange.
-        val refresh = root.str("refresh_token") ?: return root.str("access_token")
-        return exchangeRefreshToken(refresh)
+        val refresh = root.str("refresh_token")
+        val access = root.str("access_token") ?: refresh?.let { exchangeRefreshToken(it) }
+        if (access.isNullOrBlank()) return PollResult.Pending
+        return PollResult.Approved(DeviceToken(accessToken = access, refreshToken = refresh))
+    }
+
+    /** A stored refresh token traded for a fresh access token: what keeps a TV signed in overnight. */
+    fun refresh(refreshToken: String): DeviceToken? {
+        if (!isConfigured || refreshToken.isBlank()) return null
+        val access = exchangeRefreshToken(refreshToken) ?: return null
+        return DeviceToken(accessToken = access, refreshToken = refreshToken)
     }
 
     /** Trades the refresh token for an access token, the way the TV client does. */
