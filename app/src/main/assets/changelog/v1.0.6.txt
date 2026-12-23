@@ -1,0 +1,33 @@
+# 1.0.6
+
+## Hall of Fame
+
+- **A page of its own in Settings**, directly under About — no longer a row inside it.
+- **A contributor spotlight** at the top: one person at a time, sliding in from the side the motion
+  comes from, moving on every five seconds, with dots beneath and arrows to step by hand.
+- **Tap anyone** to open their panel: their picture, where to reach them, what they contributed, and
+  the thank-you. Full details opens the whole page.
+- **Handles get their own section**, with the real Telegram and GitHub marks, the handle, and the
+  platform named underneath.
+- **Names and pictures are fetched** from each person's public GitHub and Telegram pages, cached on
+  the device so they show offline, and refreshed after a day.
+- **Admin is seven taps** on the version line in About. Add, edit and remove people, then publish:
+  the list travels as one small message on a shared channel and every device reads the newest copy.
+
+## Design
+
+- **Every part sits in its own container** — about, thanks and contribution — with a hairline rule
+  between the rows inside them.
+- **Every action is a surface**: pale pills for secondary actions, a filled one for the primary.
+- **The cards reach the page edge**, with a single gutter instead of two.
+- **Rules are drawn in the text colour**, so a divider is visible on whatever surface it lands on.
+
+## Also in this release
+
+- **Playlists created here are created on YouTube**, and deleting one removes it in both places.
+- **Playlists the account no longer lists** are removed on the next sync.
+- **Support means joining the channel** — the donations page and the money prompt are gone.
+
+## Two channels
+
+- **Join from the Support page or the prompt**, with the channel's real photo and member count.

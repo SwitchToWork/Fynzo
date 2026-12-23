@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android TV launcher banner: the PebbleTube oval and its glyph, centred on the app's dark
+     field, inside the 5% overscan-safe area of the 320x180 canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="160dp"
+    android:height="90dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path
+        android:fillColor="#12140F"
+        android:pathData="M0,0 L320,0 L320,180 L0,180 Z" />
+    <path android:pathData="M112,90 A48,34 0 1 0 208,90 A48,34 0 1 0 112,90 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="112"
+                android:startY="56"
+                android:endX="208"
+                android:endY="124"
+                android:startColor="#8CBB58"
+                android:centerColor="#4C6B2F"
+                android:endColor="#3A5220" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M146,72 C146,65 153,60 159,64 L184,84 C189,88 189,92 184,96 L159,116 C153,120 146,115 146,108 Z" />
+</vector>

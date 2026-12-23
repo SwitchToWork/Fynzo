@@ -1,0 +1,24 @@
+PEBBLETUBE CHANGE LOG
+VERSION: 1.0.1
+DATE: 2026-12-12
+STATUS: RELEASE
+
+NEW
+- An update panel: when a build is waiting, a sheet over the feed with the version, what changed, and What's new, Remind me, Download and install
+- The support channel in the app: its own picture, name and live member count, with a Join button, in About and on the last setup step
+- The developer in the setup: portrait, name, age and role, the stack they build with, and Star, Follow and Join behind a More details arrow
+- Pebble Mono Dark: the white mark on the ink field, alongside the other launcher icons
+
+BETTER
+- Search suggestions are rounded slabs with air between them instead of bare rows meeting at square corners
+- The search field is a pill rather than a 28dp corner
+- Shorts runs edge to edge, under the gesture bar, with no band of empty page below it
+- Hiding the Shorts rail lasts for the rest of the feed instead of returning on every swipe
+- The minimise chevron comes from the app's own icon set and sits on the video with nothing behind it
+- The channel's sections use the same chips as the sort row beneath them
+
+FIXED
+- The channel card kept losing its picture when it scrolled out of view and back
+- Page titles step down in size rather than truncating
+- Reddit removed from About: there is no account behind it
+- Support and donations removed from Settings

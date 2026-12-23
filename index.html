@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PebbleTube — a YouTube client with its own design</title>
+<meta name="description" content="PebbleTube is a YouTube client for Android: your account connected, your subscriptions, Watch Later, history and playlists, in the Pebble design.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' fill='%23E9EDE2'/%3E%3Cpath fill='%234C6B2F' d='M54,31.5 C68.5,30.6 80,41.2 80,54 C80,67.1 68.2,76.4 54,76.4 C39.6,76.4 28,67.1 28,54.2 C28,41.4 39.8,32.4 54,31.5 Z'/%3E%3Cpath fill='%23EFF2E8' d='M49.2,44.8 C49.2,43.7 50.4,43 51.4,43.6 L63.6,53.2 C64.4,53.8 64.4,54.9 63.6,55.5 L51.4,64.9 C50.4,65.5 49.2,64.8 49.2,63.7 Z'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#191C17; --card:#222A1E; --card2:#2A3126; --ink:#E9EDE4; --muted:#A9B3A2;
+  --accent:#A9CE7F; --accent-ink:#1A2015; --hair:rgba(233,237,228,.10);
+  --r-lg:28px; --r-md:22px; --r-sm:16px; --max:1080px;
+}
+*{box-sizing:border-box}
+.wash{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
+.wash::before,.wash::after{content:"";position:absolute;border-radius:46% 54% 58% 42%/52% 44% 56% 48%;background:var(--card);opacity:.55}
+.wash::before{width:78vmax;height:78vmax;left:-26vmax;top:-34vmax;animation:drift 34s cubic-bezier(.22,1,.36,1) infinite alternate}
+.wash::after{width:64vmax;height:64vmax;right:-24vmax;bottom:-28vmax;opacity:.4;animation:drift 42s cubic-bezier(.22,1,.36,1) infinite alternate-reverse}
+@keyframes drift{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(4vmax,3vmax,0) rotate(12deg)}}
+.reveal{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+.mark{animation:float 7s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.btn{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s cubic-bezier(.22,1,.36,1),background .28s cubic-bezier(.22,1,.36,1)}
+.btn.primary{background:linear-gradient(180deg,#C6E3A2,var(--accent));box-shadow:0 14px 34px rgba(169,206,127,.22)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(169,206,127,.3)}
+.btn.primary:active{transform:translateY(0) scale(.985)}
+.btn.ghost:hover{transform:translateY(-2px)}
+.card{transition:transform .3s cubic-bezier(.22,1,.36,1),background .3s cubic-bezier(.22,1,.36,1)}
+.card:hover{transform:translateY(-5px) scale(1.012);background:var(--card2);box-shadow:0 16px 34px rgba(0,0,0,.32)}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-bottom:26px}
+.stat{background:var(--card);border-radius:var(--r-md);border:1px solid var(--hair);padding:16px 10px;text-align:center;min-width:0}
+.stat .n{font-size:clamp(18px,5.4vw,30px);font-weight:700;letter-spacing:-.6px;color:var(--accent);line-height:1.15;overflow-wrap:anywhere}
+.stat .l{color:var(--muted);font-size:11.5px;margin-top:5px;line-height:1.25}
+.avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;display:block;margin-bottom:14px;border:2px solid var(--hair)}
+.avatar-sm{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid var(--hair)}
+.head{display:flex;align-items:center;gap:12px}
+.dev{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+@media(prefers-reduced-motion:reduce){.wash::before,.wash::after,.mark{animation:none}.reveal{opacity:1;transform:none;transition:none}}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:10;background:rgba(25,28,23,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--hair)}
+.nav{display:flex;align-items:center;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.2px;color:var(--ink)}
+.brand svg{width:30px;height:30px;border-radius:9px}
+.nav nav{margin-left:auto;display:flex;gap:22px;font-size:14.5px}
+.nav nav a{color:var(--muted)}
+.nav nav a:hover{color:var(--ink);text-decoration:none}
+@media(max-width:760px){
+  .nav nav{display:none}
+  .tabbar{display:flex}
+  body{padding-bottom:84px}
+}
+.tabbar{display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:rgba(34,42,30,.94);backdrop-filter:blur(20px);border:1px solid var(--hair);border-radius:26px;padding:8px;justify-content:space-between;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.tabbar a{flex:1;text-align:center;padding:11px 6px;border-radius:19px;color:var(--muted);font-size:12.5px;font-weight:600;transition:background .25s var(--ease),color .25s var(--ease),transform .25s var(--ease)}
+.tabbar a:hover,.tabbar a.on{background:var(--accent);color:var(--accent-ink);text-decoration:none;transform:translateY(-1px)}
+.tabbar a span{display:block;font-size:16px;line-height:1;margin-bottom:3px}
+.hero{padding:76px 0 44px;text-align:center}
+.mark{width:132px;height:132px;border-radius:34px;margin:0 auto 26px;display:block;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.1;letter-spacing:-1.4px;margin:0 0 16px;font-weight:680}
+.lede{max-width:620px;margin:0 auto;color:var(--muted);font-size:18px}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:32px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:20px 34px;border-radius:32px;font-weight:660;font-size:17px;border:1px solid transparent;min-height:60px}
+.btn.wide{padding:22px 34px;font-size:17.5px}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{text-decoration:none;filter:brightness(1.06)}
+.btn.ghost{border-color:var(--hair);color:var(--ink);background:transparent}
+.btn.ghost:hover{text-decoration:none;background:var(--card)}
+.note{margin-top:14px;color:var(--muted);font-size:13.5px}
+section{padding:56px 0}
+h2{font-size:26px;letter-spacing:-.6px;margin:0 0 6px;font-weight:660}
+.sub{color:var(--muted);margin:0 0 28px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--card);border-radius:var(--r-md);padding:22px;border:1px solid var(--hair)}
+.card h3{margin:0 0 8px;font-size:16.5px;font-weight:640}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.dl{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--hair);font-size:14.5px}
+.kv:last-child{border:0}
+.kv span:first-child{color:var(--muted)}
+.log{background:var(--card);border-radius:var(--r-md);border:1px solid var(--hair);overflow:hidden}
+.log summary{cursor:pointer;padding:18px 22px;font-weight:620;display:flex;align-items:center;gap:12px;list-style:none}
+.log summary::-webkit-details-marker{display:none}
+.log summary .v{font-size:14px;color:var(--muted);font-weight:500}
+.log summary .tag{margin-left:auto;font-size:12px;background:rgba(169,206,127,.16);color:var(--accent);padding:3px 10px;border-radius:20px}
+.log .body{padding:0 22px 22px;border-top:1px solid var(--hair)}
+.log h4{margin:18px 0 8px;font-size:14px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.log ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
+.log li{margin:6px 0}
+.log li strong{color:var(--ink);font-weight:600}
+.credits{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.credits .card p{margin-top:6px}
+footer{border-top:1px solid var(--hair);padding:34px 0 54px;color:var(--muted);font-size:14px}
+footer .row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer .row a{color:var(--muted)}
+footer .row a:hover{color:var(--ink)}
+.grid .card:nth-child(1){transition-delay:.02s}
+.grid .card:nth-child(2){transition-delay:.06s}
+.grid .card:nth-child(3){transition-delay:.10s}
+.grid .card:nth-child(4){transition-delay:.14s}
+.grid .card:nth-child(5){transition-delay:.18s}
+.grid .card:nth-child(6){transition-delay:.22s}
+
+/* Reading progress: a thin sage line at the very top, filling as the page is read. */
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:40;transition:width .12s linear}
+/* The nav marks where you are. */
+.nav nav a.on{color:var(--accent-ink);background:var(--accent)}
+/* Cards tilt a little toward the pointer. */
+.tilt{transform-style:preserve-3d;will-change:transform}
+/* The mark answers the scroll. */
+.hero .mark{will-change:transform}
+@media(prefers-reduced-motion:reduce){
+  .progress{transition:none}
+  .tilt{transform:none!important}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wash"></div>
+<header><div class="wrap nav">
+  <a class="brand" href="#top">
+    <svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#E9EDE2"/><path fill="#4C6B2F" d="M54,31.5 C68.5,30.6 80,41.2 80,54 C80,67.1 68.2,76.4 54,76.4 C39.6,76.4 28,67.1 28,54.2 C28,41.4 39.8,32.4 54,31.5 Z"/><path fill="#EFF2E8" d="M49.2,44.8 C49.2,43.7 50.4,43 51.4,43.6 L63.6,53.2 C64.4,53.8 64.4,54.9 63.6,55.5 L51.4,64.9 C50.4,65.5 49.2,64.8 49.2,63.7 Z"/></svg>
+    PebbleTube
+  </a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#download">Download</a>
+    <a href="#changelog">Changelog</a>
+    <a href="#about">About</a>
+    <a href="#credits">Credits</a>
+  </nav>
+</div></header>
+
+<main id="top">
+<div class="wrap hero">
+  <svg class="mark" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#E9EDE2"/><path fill="#4C6B2F" d="M54,31.5 C68.5,30.6 80,41.2 80,54 C80,67.1 68.2,76.4 54,76.4 C39.6,76.4 28,67.1 28,54.2 C28,41.4 39.8,32.4 54,31.5 Z"/><path fill="#EFF2E8" d="M49.2,44.8 C49.2,43.7 50.4,43 51.4,43.6 L63.6,53.2 C64.4,53.8 64.4,54.9 63.6,55.5 L51.4,64.9 C50.4,65.5 49.2,64.8 49.2,63.7 Z"/></svg>
+  <h1>A YouTube client with its own design.</h1>
+  <p class="lede">Your account connected, your subscriptions, Watch Later, history and playlists — in the Pebble design, with nothing between you and the video.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/SwitchToWork/PebbleTube/releases/latest">Download for Android</a>
+    <a class="btn ghost" href="https://github.com/SwitchToWork/PebbleTube">View source</a>
+  </div>
+  <p class="note">Free and open source. GPL-3.0. No ads, no tracking, no account of its own.</p>
+</div>
+
+<section id="features"><div class="wrap">
+  <h2>What it does</h2>
+  <p class="sub">Everything the account knows, in one place.</p>
+  <div class="grid">
+    <div class="card"><h3>Your account, connected</h3><p>Sign in once. Subscriptions, Watch Later, liked videos, history and your playlists are imported, and your picture shows in the profile chip.</p></div>
+    <div class="card"><h3>Changes reach YouTube</h3><p>Subscribing, liking, adding to a playlist and commenting happen on your account, not just on this device.</p></div>
+    <div class="card"><h3>Comments and live chat</h3><p>Post a comment, answer one, like or remove it — and write in a live chat while you watch.</p></div>
+    <div class="card"><h3>A design of its own</h3><p>Palette, type scale, radii and a 1,114-glyph icon set, applied to every screen rather than painted over one.</p></div>
+    <div class="card"><h3>Twenty-eight icons</h3><p>Twelve hues in two fields, plus Black, Mono and Mono Dark. Colour from artwork, off by default.</p></div>
+    <div class="card"><h3>Quiet by default</h3><p>No ads, no telemetry, no analytics. The app talks to YouTube and to nothing else.</p></div>
+  </div>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <h2>Download</h2>
+  <p class="sub">Android 8.0 and later. Install the APK directly — no store needed.</p>
+  <div class="stats reveal">
+    <div class="stat"><div class="n" id="dl-count">—</div><div class="l">Total downloads</div></div>
+    <div class="stat"><div class="n" id="dl-latest">—</div><div class="l">On the latest release</div></div>
+    <div class="stat"><div class="n">1.0.4</div><div class="l">Current version</div></div>
+  </div>
+
+  <div class="dl">
+    <div class="card">
+      <h3>Latest release</h3>
+      <div class="kv"><span>Version</span><span>1.0.4</span></div>
+      <div class="kv"><span>Released</span><span>15 December 2026</span></div>
+      <div class="kv"><span>Size</span><span>23.9 MB</span></div>
+      <div class="kv"><span>Licence</span><span>GPL-3.0</span></div>
+      <div class="cta" style="justify-content:flex-start;margin-top:20px">
+        <a class="btn primary" href="https://github.com/SwitchToWork/PebbleTube/releases/latest">Download APK</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Before you install</h3>
+      <p>Android will ask you to allow installs from your browser the first time. The APK is signed with a key kept in the repository, so updates install over each other cleanly.</p>
+      <p style="margin-top:12px">Coming from 1.0.3 or earlier? Uninstall it once — those builds were signed with a different key.</p>
+      <p style="margin-top:12px">Every release is also listed on <a href="https://github.com/SwitchToWork/PebbleTube/releases">GitHub</a>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="changelog"><div class="wrap">
+  <h2>Changelog</h2>
+  <p class="sub">What shipped, newest first.</p>
+
+  <details class="log" open>
+    <summary>Version 1.0.4 <span class="v">15 December 2026</span><span class="tag">Latest</span></summary>
+    <div class="body">
+      <h4>Your account, connected</h4>
+      <ul>
+        <li><strong>Sign in holds.</strong> The session is captured from every YouTube origin, signed with the secure hashes, and refreshed from the cookies YouTube hands back.</li>
+        <li><strong>Subscriptions arrive.</strong> The channels you follow are imported, and the Subscriptions tab fills from them.</li>
+        <li><strong>Your library is here.</strong> Watch Later, liked videos, watch history and your own playlists are imported on sign-in and on every launch.</li>
+        <li><strong>Your avatar shows.</strong> The account picture replaces the initial in the profile chip.</li>
+        <li><strong>Search history comes with it.</strong> What you searched on youtube.com appears in the search box.</li>
+      </ul>
+      <h4>Changes reach YouTube</h4>
+      <ul>
+        <li>Subscribing, unsubscribing, liking and unliking now reach your account.</li>
+        <li>Adding a video to a playlist, and editing a playlist, is sent to YouTube.</li>
+        <li>Comments can be posted, answered, liked and removed.</li>
+        <li>Live chat can be read and written in.</li>
+      </ul>
+      <h4>Fixes</h4>
+      <ul>
+        <li>The playlists shelf no longer hides itself when empty.</li>
+        <li>Signing in clears the guest feed the app had already fetched.</li>
+        <li>A slow sign-in closes instead of waiting forever.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="log">
+    <summary>Version 1.0.3 <span class="v">13 December 2026</span></summary>
+    <div class="body">
+      <ul>
+        <li><strong>Sign in to YouTube.</strong> Settings → System → Account opens Google's own login and keeps the session.</li>
+        <li>The account page, the profile-bound session, and the first pass at importing account data.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="log">
+    <summary>Version 1.0.1 <span class="v">12 December 2026</span></summary>
+    <div class="body">
+      <ul>
+        <li>The Pebble design across every screen, with its own palette, type scale and icon set.</li>
+        <li>Twenty-eight launcher icons, splash, notification icon and TV banner.</li>
+        <li>Navigation with one travelling highlight, Shorts edge to edge, chips everywhere.</li>
+        <li>Rebranded end to end, strings in 36 locales.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="log">
+    <summary>Version 1.0.0 <span class="v">12 December 2026</span></summary>
+    <div class="body">
+      <ul><li>First release of the fork.</li></ul>
+    </div>
+  </details>
+</div></section>
+
+<section id="about"><div class="wrap">
+  <h2 class="reveal">About</h2>
+  <p class="sub reveal">Who makes it, and where to find them.</p>
+  <div class="dev">
+    <div class="card reveal">
+      <img class="avatar" src="dev-avatar.jpg" alt="BonkerUnkil (Bonki)">
+      <h3>BonkerUnkil (Bonki)</h3>
+      <p>Developer. Prompt engineering, Android debugging and the UI/UX design of PebbleTube.</p>
+      <p style="margin-top:12px">Owned by <strong>MockUpToAlive</strong>.</p>
+    </div>
+    <div class="card reveal">
+      <div class="head">
+        <img class="avatar-sm" id="tg-photo" alt="MockUpToAlive Support"
+             src="https://cdn5.telesco.pe/file/c0odT00MGhkaoAIokI6oRSnBwL-Z6LIDkR9UyV6UI3eRlhFcIeRu77MsLVjG2m-wb7FtTnB1Fec3Pm9acVtSKwkkiwXtzkX151lRB53DaBhLpTMvCvWEJSz5UOan7AVOR7VkaKw8Ii2I1nHgvb6I1SmjIwXfmBEsZqUncpKCPiq-MRJTQA4is5QeJ9kNbwlgSGQdKtAtR3sDaP9zLYycUiWMQFcCGuBPXJ4Q-epquK9oAZUTavj0avRG2bnnIfN_swHY9Q-Nm80X83TbJXk6lBmrHij_AwCuL31AXbLSi-dDRtVSYssASDEndvXRFLGAUvrXIwa7BvEoIUzwv8eWGQ.jpg">
+        <div>
+          <h3 style="margin:0">MockUpToAlive Support</h3>
+          <p style="margin:2px 0 0"><a href="https://t.me/MockUpToAlive">@MockUpToAlive</a></p>
+        </div>
+      </div>
+      <p style="margin-top:14px">Questions, bug reports and release notes are answered here.</p>
+      <p style="margin-top:10px;color:var(--muted);font-size:14px"><span id="tg-count">24 members</span> · <span id="tg-online">7 online</span></p>
+    </div>
+    <div class="card reveal">
+      <h3>The project</h3>
+      <p>Source, issues and every release live on GitHub.</p>
+      <p style="margin-top:12px"><a href="https://github.com/SwitchToWork/PebbleTube">SwitchToWork/PebbleTube</a></p>
+      <p style="margin-top:10px;color:var(--muted);font-size:14px"><span id="gh-stars">—</span> stars · <span id="gh-forks">—</span> forks</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="credits"><div class="wrap">
+  <h2>Credits</h2>
+  <p class="sub">PebbleTube stands on other people's work.</p>
+  <div class="credits">
+    <div class="card"><h3>PebbleTube</h3><p>By <strong>BonkerUnkil (Bonki)</strong>. Prompt engineering, Android debugging, UI/UX design. Owned by MockUpToAlive.</p></div>
+    <div class="card"><h3>Flow</h3><p>The client this is forked from, by <a href="https://github.com/Flow-Tube/Flow">Flow | A-EDev</a>. Every feature under the design is theirs.</p></div>
+    <div class="card"><h3>YTXTube</h3><p>By <a href="https://github.com/Koustubh12345/YTXTube">Koustubh</a>. The reference for the account work: how a session is held, how a request is signed, and how a subscription reaches YouTube.</p></div>
+    <div class="card"><h3>Auris</h3><p>The Pebble design language, by <a href="https://github.com/SwitchToWork/Auris">Convx Project</a>.</p></div>
+    <div class="card"><h3>Material Symbols</h3><p>The icon set, by <a href="https://github.com/google/material-design-icons">Google LLC</a>.</p></div>
+    <div class="card"><h3>Kyant's backdrop</h3><p>The glass engine, by <a href="https://github.com/Kyant0/backdrop">Kyant0</a>.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="row">
+    <span>© 2026 PebbleTube · GPL-3.0</span>
+    <a href="PRIVACY">Privacy</a>
+    <a href="TERMS">Terms</a>
+    <a href="https://github.com/SwitchToWork/PebbleTube">GitHub</a>
+    <a href="https://github.com/SwitchToWork/PebbleTube/blob/main/NOTICE">Notice</a>
+    <a href="https://t.me/WorkFluentlySupport">Telegram</a>
+  </div>
+  <p style="margin:14px 0 0;max-width:640px">Not affiliated with, endorsed by or sponsored by YouTube or Google. PebbleTube is an independent client; YouTube is a trademark of Google LLC.</p>
+</div></footer>
+<script>
+const fmt = (n) => new Intl.NumberFormat('en-IN').format(n);
+function dropStat(el) {
+  const card = el && el.closest('.stat');
+  if (card) card.remove();
+}
+async function downloads() {
+  const a = document.getElementById('dl-count'), b = document.getElementById('dl-latest');
+  try {
+    const r = await fetch('https://api.github.com/repos/SwitchToWork/PebbleTube/releases?per_page=100');
+    if (r.ok) {
+      const rel = await r.json();
+      let total = 0, latest = 0;
+      rel.forEach((x, i) => {
+        const c = (x.assets || []).reduce((s, al) => s + (al.download_count || 0), 0);
+        total += c; if (i === 0) latest = c;
+      });
+      countUp(a, total);
+      countUp(b, latest);
+      return;
+    }
+  } catch (_) {}
+  // Second source: the badge service, which is not rate limited the same way.
+  try {
+    const t = await fetch('https://img.shields.io/github/downloads/SwitchToWork/PebbleTube/total.json');
+    if (t.ok) {
+      const j = await t.json();
+      if (a && j.value) { a.textContent = j.value; dropStat(b); return; }
+    }
+  } catch (_) {}
+  dropStat(a); dropStat(b);
+}
+async function repo() {
+  try {
+    const r = await fetch('https://api.github.com/repos/SwitchToWork/PebbleTube');
+    if (!r.ok) return;
+    const j = await r.json();
+    document.getElementById('gh-stars').textContent = fmt(j.stargazers_count);
+    document.getElementById('gh-forks').textContent = fmt(j.forks_count);
+  } catch (_) {}
+}
+async function telegram() {
+  try {
+    const r = await fetch('https://r.jina.ai/https://t.me/WorkFluentlySupport');
+    if (!r.ok) return;
+    const t = await r.text();
+    const m = t.match(/([\d\s.,]+)\s*(subscribers|members)/i);
+    const el = document.getElementById('tg-count');
+    if (m && el) el.textContent = m[1].trim() + ' ' + m[2].toLowerCase();
+    const on = t.match(/([\d\s.,]+)\s*online/i);
+    const oe = document.getElementById('tg-online');
+    if (on && oe) oe.textContent = on[1].trim() + ' online';
+    const ph = t.match(/https:\/\/cdn\d*\.telesco\.pe\/[^\s)"']+/);
+    const pe = document.getElementById('tg-photo');
+    if (ph && pe) pe.src = ph[0];
+  } catch (_) {}
+}
+downloads(); repo(); telegram();
+// The line at the top follows how far down the page you are.
+const bar = document.getElementById('progress');
+const onScroll = () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+  if (bar) bar.style.width = pct + '%';
+  const mark = document.querySelector('.hero .mark');
+  if (mark) mark.style.transform = 'translateY(' + Math.min(h.scrollTop * 0.12, 40) + 'px)';
+};
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+// The nav underlines the section you are in.
+const links = [...document.querySelectorAll('.nav nav a, .tabbar a')];
+const ids = links.map((a) => a.getAttribute('href')).filter((h) => h && h.startsWith('#'));
+const spy = new IntersectionObserver((es) => {
+  es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const id = '#' + e.target.id;
+    links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === id));
+  });
+}, { rootMargin: '-45% 0px -50% 0px' });
+ids.forEach((id) => { const el = document.querySelector(id); if (el) spy.observe(el); });
+
+// Figures count up instead of appearing.
+function countUp(el, to) {
+  if (!el || !isFinite(to)) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { el.textContent = fmt(to); return; }
+  const start = performance.now(), dur = 900;
+  const step = (now) => {
+    const t = Math.min((now - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = fmt(Math.round(to * eased));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// Cards lean toward the pointer, then settle back.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.querySelectorAll('.card').forEach((c) => {
+    c.classList.add('tilt');
+    c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect();
+      const dx = (e.clientX - r.left) / r.width - .5;
+      const dy = (e.clientY - r.top) / r.height - .5;
+      c.style.transform = `perspective(700px) rotateY(${dx * 4}deg) rotateX(${-dy * 4}deg) translateY(-5px)`;
+    });
+    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+  });
+}
+
+const io = new IntersectionObserver((es) => {
+  es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+<nav class="tabbar">
+  <a href="#features"><span>✦</span>Features</a>
+  <a href="#download"><span>↓</span>Download</a>
+  <a href="#changelog"><span>≡</span>Notes</a>
+  <a href="#about"><span>☺</span>About</a>
+  <a href="#credits"><span>★</span>Credits</a>
+</nav>
+</body>
+</html>

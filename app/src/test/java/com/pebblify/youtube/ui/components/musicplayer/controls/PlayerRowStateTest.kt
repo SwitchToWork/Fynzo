@@ -1,0 +1,35 @@
+package com.pebblify.youtube.ui.components.musicplayer.controls
+
+import com.google.common.truth.Truth.assertThat
+import com.pebblify.youtube.data.local.PlayerRowButton
+import com.pebblify.youtube.player.RepeatMode
+import org.junit.Test
+
+class PlayerRowStateTest {
+    private fun state(
+        liked: Boolean = false,
+        downloaded: Boolean = false,
+    ) = PlayerRowState(
+        lyricsActive = false,
+        shuffleEnabled = false,
+        repeatMode = RepeatMode.OFF,
+        queueActive = false,
+        sleepTimerActive = false,
+        liked = liked,
+        downloaded = downloaded,
+    )
+
+    @Test
+    fun `like and download in the row light up for a liked or downloaded song`() {
+        assertThat(state().isChecked(PlayerRowButton.LIKE)).isFalse()
+        assertThat(state().isChecked(PlayerRowButton.DOWNLOAD)).isFalse()
+        assertThat(state(liked = true).isChecked(PlayerRowButton.LIKE)).isTrue()
+        assertThat(state(downloaded = true).isChecked(PlayerRowButton.DOWNLOAD)).isTrue()
+    }
+
+    @Test
+    fun `like and download in the row change their icon with the song's state`() {
+        assertThat(state(liked = true).iconFor(PlayerRowButton.LIKE)).isNotEqualTo(state().iconFor(PlayerRowButton.LIKE))
+        assertThat(state(downloaded = true).iconFor(PlayerRowButton.DOWNLOAD)).isNotEqualTo(state().iconFor(PlayerRowButton.DOWNLOAD))
+    }
+}

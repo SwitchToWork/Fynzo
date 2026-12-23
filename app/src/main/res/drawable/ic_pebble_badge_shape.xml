@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PebbleTube badge outline: the oval, single path so it can be tinted to the theme at runtime.
+     Pair with ic_pebble_badge_glyph for the play mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="36dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6.22,12 A5.78,4 0 1 0 17.78,12 A5.78,4 0 1 0 6.22,12 Z" />
+</vector>

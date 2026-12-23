@@ -1,0 +1,30 @@
+# 1.0.4.1
+
+## Your account, working both ways
+
+- **Subscribing reaches YouTube.** Subscribe or unsubscribe anywhere in the app and the change lands
+  on your account, not only on this device.
+- **Liking and Watch Later too.** A like, an unlike, a video added to Watch Later or taken out of it
+  is sent to YouTube.
+- **Playlists follow.** Adding a video to one of your playlists, and editing a playlist, is sent.
+- **Comments and live chat.** Post a comment, answer one, like or remove it, and write in a live
+  chat while you watch.
+
+## Your library arrives
+
+- **Subscriptions, Watch Later, liked videos, history and your own playlists** are imported on
+  sign-in and re-read when you open the app, return to it, or move between screens.
+- **Your avatar** replaces the initial in the profile chip.
+- **Search history** from youtube.com appears in the search box.
+
+## Signing in
+
+- **A card on Home** offers the sign-in where the app is opened, with a short button and a cross to
+  dismiss it.
+- **The code sign-in is gone** from the account page; Google's own login is the one that works.
+
+## The player
+
+- **The video keeps its four rounded corners.** A gap now separates it from the block below, which
+  used to sit on the curve and hide the bottom two.
+- **The sheets are rounded at the top** — Description, Comments, sleep timer and downloads.

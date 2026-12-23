@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PebbleTube icon: Clay, dark field. The pebble stone with its play glyph. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#B4674A" android:pathData="M54,31.5 C68.5,30.6 80,41.2 80,54 C80,67.1 68.2,76.4 54,76.4 C39.6,76.4 28,67.1 28,54.2 C28,41.4 39.8,32.4 54,31.5 Z" />
+    <path android:fillColor="#F2F5EA" android:pathData="M49.2,44.8 C49.2,43.7 50.4,43 51.4,43.6 L63.6,53.2 C64.4,53.8 64.4,54.9 63.6,55.5 L51.4,64.9 C50.4,65.5 49.2,64.8 49.2,63.7 Z" />
+</vector>

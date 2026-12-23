@@ -1,0 +1,28 @@
+PebbleTube
+Copyright (C) 2026 MockUpToAlive
+Written by BonkerUnkil (Bonki) — prompt engineering, Android debugging, UI/UX design.
+Contact: https://t.me/WorkFluentlySupport
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+PebbleTube is a fork of Flow (https://github.com/Flow-Tube/Flow), Copyright (C) 2025-2026 Flow | A-EDev,
+licensed under GPL-3.0.
+
+The Pebble design language (ui/pebble/, ui/theme/PebbleTheme.kt) is taken from the Auris project
+(https://github.com/SwitchToWork/Auris), Copyright (C) 2026 Convx Project, licensed under GPL-3.0.
+
+The icon set in ui/pebble/PebblifyIcons.kt is drawn from Google's Material Symbols
+(https://github.com/google/material-design-icons), Copyright (C) Google LLC, licensed under the
+Apache License 2.0.
+
+Google Sans Flex
+----------------
+app/src/main/res/font/google_sans_flex.ttf
+Copyright (c) Google LLC.
+Licensed under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org
+
+The same face Minus Plus (github.com/SwitchToWork/MinusPlus) draws in, bundled so the font
+choice works offline.

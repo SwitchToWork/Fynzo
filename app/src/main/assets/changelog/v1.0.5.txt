@@ -1,0 +1,31 @@
+# 1.0.5
+
+## Playlists
+
+- **Create a playlist here and it exists on YouTube.** The app asks the account first and keeps the
+  id YouTube assigns, so the playlist is the same object on both sides.
+- **All your playlists appear.** They are read from the page's own renderers rather than matched out
+  of its text, so each one arrives with its real name and its real videos.
+- **Nothing is guessed.** An id has to look like a playlist's to be stored, and Watch Later and
+  Liked keep their own lists instead of appearing twice.
+- **Names correct themselves.** A playlist stored before its name could be read is renamed on the
+  next sync, and a name you set yourself is never touched.
+
+## Comments and live chat
+
+- **Your comments appear on the video.** Posting, replying, liking and removing a comment are sent as
+  your account, on the web client, instead of being dropped as a guest.
+- **Live chat works.** A message you type is sent as you, and the chat is read signed in so it
+  carries the parameters a send needs.
+
+## Design
+
+- **Chip and tab rows size to their content**, so a short row no longer sits against one edge with a
+  gap beside it.
+- **Headers carry the card corner**, the same radius as everything below them.
+- **A post is its own card**, and the rule between posts is a hand-drawn scribble rather than a
+  hairline.
+
+## Two channels
+
+- **A second Telegram channel**, shown with its real photo, its real member count and a join button.

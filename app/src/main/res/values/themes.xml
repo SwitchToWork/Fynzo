@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.PebbleTube" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Enable edge-to-edge -->
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <!-- The window is a platform Light theme whatever Flow's own theme is, so a system or MIUI
+             dark mode would otherwise invert what Compose already drew dark or light (#1517). -->
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+    </style>
+
+    <!-- The platform splash. Before Android 13 it follows the system night mode; from 13 on,
+         SplashController picks one of the styles below so each launch matches the app theme
+         and launcher icon the user chose. -->
+    <style name="Theme.PebbleTube.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.PebbleTube</item>
+    </style>
+
+    <style name="Theme.PebbleTube.Starting.Light">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Play">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Amoled">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Monochrome">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Dynamic" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_dynamic</item>
+        <item name="postSplashScreenTheme">@style/Theme.PebbleTube</item>
+    </style>
+
+    <style name="Theme.PebbleTube.Starting.Dark">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Play">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Amoled">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Monochrome">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Ghost">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Dynamic" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_dynamic</item>
+        <item name="postSplashScreenTheme">@style/Theme.PebbleTube</item>
+    </style>
+
+    <style name="Theme.PebbleTube.Starting.Black">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Play">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Amoled">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Monochrome">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Ghost">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Dynamic" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_dynamic</item>
+        <item name="postSplashScreenTheme">@style/Theme.PebbleTube</item>
+    </style>
+
+    <!-- Material icons: launcher foreground over the icon tint, one base per icon. -->
+    <style name="Theme.PebbleTube.Starting.Material.Sky" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_material_sky</item>
+        <item name="postSplashScreenTheme">@style/Theme.PebbleTube</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Material.Mint" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_material_mint</item>
+        <item name="postSplashScreenTheme">@style/Theme.PebbleTube</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Material.Sky" parent="Theme.PebbleTube.Starting.Material.Sky">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Material.Mint" parent="Theme.PebbleTube.Starting.Material.Mint">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Material.Sky" parent="Theme.PebbleTube.Starting.Material.Sky">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Material.Mint" parent="Theme.PebbleTube.Starting.Material.Mint">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Material.Sky" parent="Theme.PebbleTube.Starting.Material.Sky">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Material.Mint" parent="Theme.PebbleTube.Starting.Material.Mint">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+
+    <!-- Expressive icons: their own art at logo size over the tone's window, like the Flow badge. -->
+    <style name="Theme.PebbleTube.Starting.Light.Expressive" />
+    <style name="Theme.PebbleTube.Starting.Light.Expressive.Scallop">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Expressive.Segmented">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Expressive.Play">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Expressive.Sky">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Expressive.Mint">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Expressive.Cookie">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Expressive.Oval">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Light.Expressive.Pill">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Expressive" />
+    <style name="Theme.PebbleTube.Starting.Dark.Expressive.Scallop">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Expressive.Segmented">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Expressive.Play">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Expressive.Sky">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Expressive.Mint">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Expressive.Cookie">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Expressive.Oval">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Dark.Expressive.Pill">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Expressive" />
+    <style name="Theme.PebbleTube.Starting.Black.Expressive.Scallop">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Expressive.Segmented">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Expressive.Play">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Expressive.Sky">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Expressive.Mint">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Expressive.Cookie">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Expressive.Oval">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="Theme.PebbleTube.Starting.Black.Expressive.Pill">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+</resources>
+
+

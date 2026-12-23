@@ -1,0 +1,26 @@
+# 1.0.4
+
+## Your Google account, properly connected
+
+- **Sign in works.** The session is captured from every YouTube origin, signed correctly, and
+  refreshed as YouTube hands back new cookies, so it does not quietly expire.
+- **Your subscriptions arrive.** Channels you follow are imported, and the Subscriptions tab fills
+  from them.
+- **Your library is here.** Watch Later, liked videos, watch history and your own playlists are
+  imported on sign-in and on every launch.
+- **Your avatar shows.** The account picture replaces the initial in the profile chip.
+- **Search history comes with it.** What you searched on youtube.com appears in the search box.
+
+## Changes reach YouTube
+
+- Subscribing, unsubscribing, liking and unliking a video now reach your account, not just this
+  device.
+- Adding a video to a playlist and editing a playlist is sent to YouTube.
+- Comments can be posted, answered, liked and removed.
+- Live chat can be read and written in.
+
+## Fixes
+
+- The playlists section of the Library no longer hides itself when empty.
+- Signing in no longer leaves the app showing the guest feed it fetched before.
+- A slow sign-in closes instead of waiting forever.

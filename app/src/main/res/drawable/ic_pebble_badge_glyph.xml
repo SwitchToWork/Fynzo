@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PebbleTube badge glyph: the rounded play mark that sits inside the oval. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="36dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10.2,10.1 C10.2,9.7 10.6,9.5 10.9,9.7 L13.9,11.6 C14.2,11.8 14.2,12.2 13.9,12.4 L10.9,14.3 C10.6,14.5 10.2,14.3 10.2,13.9 Z" />
+</vector>

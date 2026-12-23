@@ -1,0 +1,29 @@
+# 1.0.3
+
+Everything since 1.0.1, plus a first pass at signing in.
+
+### New
+
+- **Sign in to YouTube.** Settings -> System -> Account opens Google's own login and keeps the
+  session it leaves behind; sign out from the same page.
+- **What's New, once per build.** The first launch after an update opens a page with the real
+  switches for what changed, not a list of them.
+- **Classic design** in Appearance: one switch puts the app back in 1.0.1's language.
+- **Google Sans Flex** joins the font choices.
+- **Adaptive player size** is a switch again, off by default.
+
+### Better
+
+- Every chip row sits in the same card at the same gutter: Home, Search, Channel, Library, History,
+  Explore, Music and Subscriptions.
+- The watch page's sections stack in order again, and the comments have their own container.
+- Each comment is its own slab with a seam.
+- Shorts grids take the page gutter; Shorts posters take the card corner.
+- The channel's two chip rows have air between them and inside their cards.
+- The seek bar stops inside the player's corners.
+
+### Fixed
+
+- The comment preview drew outside its card.
+- The Subscriptions tab icon was drawn outside its own box.
+- The channel card lost its picture when it scrolled out of view and back.

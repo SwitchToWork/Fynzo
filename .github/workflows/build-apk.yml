@@ -1,0 +1,107 @@
+name: Build APK
+
+# Builds one installable debug APK on every push to main and on demand.
+#
+# The project splits by ABI, so an assemble produces five APKs: one per
+# architecture and a universal one. Uploading all five in a single artifact is
+# what makes an install fail with "Split null was defined multiple times" — two
+# base APKs installed in one session collide. This workflow ships the universal
+# APK alone, under one name, so there is nothing to install twice.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+# Only supersede pull-request runs. Cancelling a push run means a commit can end up with no build
+# at all, and a run that says "cancelled" reads like a failure when you are scanning the list.
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Assemble debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # One keystore for every build, committed at the repo root. Without it Gradle mints a fresh
+      # debug key per run and Android refuses an update over an app signed with a different one.
+      # The file is public; the passwords that unlock it are not, which is what keeps it yours.
+      - name: Check the signing keystore
+        run: |
+          if [ -f release.keystore ]; then
+            echo "Signing with the committed keystore."
+          else
+            echo "::warning::release.keystore is missing; this APK will be debug-signed and will not update an installed copy."
+          fi
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      # The compile errors are the point when this fails, so the whole log is
+      # printed rather than swallowed by Gradle's quiet console.
+      # Release, not debug or nightly: R8, resource shrinking and baseline profiles, the id the
+      # published app uses, and the version as it is written in build.gradle.kts — 1.0.0, with no
+      # channel suffix. Signed with the debug key until release.keystore exists, because an
+      # unsigned APK cannot be installed.
+      - name: Assemble
+        # The sign-in credentials come from repo secrets, never from the tree.
+        run: >-
+          ./gradlew :app:assembleGithubRelease --stacktrace --console=plain
+          -PyoutubeOauthClientId="$YOUTUBE_OAUTH_CLIENT_ID"
+          -PyoutubeOauthClientSecret="$YOUTUBE_OAUTH_CLIENT_SECRET"
+          -PpebbleBuildTag="${GITHUB_SHA:0:7}"
+        env:
+          YOUTUBE_OAUTH_CLIENT_ID: ${{ secrets.YOUTUBE_OAUTH_CLIENT_ID }}
+          YOUTUBE_OAUTH_CLIENT_SECRET: ${{ secrets.YOUTUBE_OAUTH_CLIENT_SECRET }}
+          GITHUB_SHA: ${{ github.sha }}
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Collect the universal APK
+        if: success()
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/github/release/app-github-universal-release.apk dist/PebbleTube.apk
+          ls -la dist
+          sha256sum dist/PebbleTube.apk
+
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PebbleTube-1.0.4-final
+          path: dist/PebbleTube.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload compile report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compile-report
+          path: |
+            app/build/reports/**
+            **/build/reports/**
+          if-no-files-found: ignore
+          retention-days: 7

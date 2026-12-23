@@ -1,0 +1,145 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package com.pebblify.youtube.ui.screens.onboarding
+
+import com.pebblify.youtube.ui.pebble.PebblifyIcons
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.SlowMotionVideo
+import androidx.compose.material.icons.filled.SmartDisplay
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
+import androidx.graphics.shapes.RoundedPolygon
+import com.pebblify.youtube.R
+import com.pebblify.youtube.ui.components.shared.PebbleLogo
+import com.pebblify.youtube.ui.components.shared.PebblePopIn
+
+internal val HeroStageSize = 300.dp
+private val SatelliteIconSize = 24.dp
+private val BrandLogoWidth = 26.dp
+private val StageTopPadding = 24.dp
+private val TextSpacing = 10.dp
+private val BrandSpacing = 8.dp
+
+private class Satellite(
+    val shape: RoundedPolygon,
+    val icon: ImageVector,
+    val size: Dp,
+    val offset: DpOffset,
+)
+
+private val Satellites =
+    listOf(
+        Satellite(MaterialShapes.Cookie6Sided, PebblifyIcons.MusicNote, 64.dp, DpOffset((-112).dp, (-96).dp)),
+        Satellite(MaterialShapes.Clover4Leaf, PebblifyIcons.Tv, 56.dp, DpOffset(116.dp, (-104).dp)),
+        Satellite(MaterialShapes.Circle, Icons.Filled.SlowMotionVideo, 60.dp, DpOffset(118.dp, 96.dp)),
+    )
+
+@Composable
+internal fun WelcomeStep(
+    hero: HeroSlot,
+    contentPadding: PaddingValues,
+) {
+    BookendLayout(
+        contentPadding = contentPadding,
+        stage = {
+            hero(HeroLarge)
+            Satellites.forEachIndexed { index, satellite ->
+                PebblePopIn(index + 1, Modifier.offset(satellite.offset.x, satellite.offset.y)) {
+                    Surface(
+                        shape = satellite.shape.toShape(),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.size(satellite.size),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(satellite.icon, contentDescription = null, modifier = Modifier.size(SatelliteIconSize))
+                        }
+                    }
+                }
+            }
+        },
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(BrandSpacing), verticalAlignment = Alignment.CenterVertically) {
+            PebbleLogo(Modifier.width(BrandLogoWidth))
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Text(
+            text = stringResource(R.string.onboarding_welcome_title),
+            style = MaterialTheme.typography.displaySmallEmphasized,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Text(
+            text = stringResource(R.string.onboarding_welcome_subtitle),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * The Welcome and Ready layout: a stage for the large hero at the top and the text at the bottom,
+ * within thumb reach. It scrolls instead of overlapping when the window is short.
+ */
+@Composable
+internal fun BookendLayout(
+    contentPadding: PaddingValues,
+    stage: @Composable () -> Unit,
+    // Handed in by a step that needs to scroll itself, so a tap can bring what it opened into view.
+    // It sits before [text] because a trailing lambda binds to the last parameter, and every caller
+    // passes its content that way.
+    scrollState: ScrollState = rememberScrollState(),
+    text: @Composable () -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(
+            modifier =
+                Modifier
+                    .verticalScroll(scrollState)
+                    .heightIn(min = maxHeight)
+                    .padding(contentPadding),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(top = StageTopPadding),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(HeroStageSize), contentAlignment = Alignment.Center) { stage() }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(TextSpacing)) { text() }
+        }
+    }
+}
