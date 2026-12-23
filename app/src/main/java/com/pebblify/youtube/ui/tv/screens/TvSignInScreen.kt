@@ -88,15 +88,15 @@ fun TvSignInScreen(
                 style = MaterialTheme.typography.headlineMedium,
             )
 
-            // The phone's own path, offered first: Google's page in a WebView, then the session it
-            // leaves behind. A TV remote is a poor keyboard, so the code stays underneath it.
-            if (!state.signedIn && configured) {
+            // Exactly what the phone does, and it needs nothing from the build: Google's page opens
+            // in a WebView and the session it leaves is what signs the app in.
+            if (!state.signedIn) {
                 Button(
                     onClick = onOpenWebSignIn,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Sign in with Google") }
+                ) { Text("Sign in") }
                 Text(
-                    text = "Opens Google's page on this screen. A remote is slow to type on — the code below is the same sign-in with a phone.",
+                    text = "Opens Google's sign-in page on this screen, the same one the phone shows.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -116,10 +116,7 @@ fun TvSignInScreen(
 
                 !configured -> {
                     Text(
-                        text =
-                            "This build has no OAuth client, so YouTube cannot hand out a code. " +
-                                "Create a TV client in Google Cloud, then paste its id and secret here once — " +
-                                "they are kept on this device only.",
+                        text = "Sign in above. A code is the alternative for a remote, and this build has no OAuth client for it yet.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     OutlinedTextField(
