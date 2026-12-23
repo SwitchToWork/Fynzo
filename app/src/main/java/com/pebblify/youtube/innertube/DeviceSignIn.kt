@@ -1,6 +1,5 @@
 package com.pebblify.youtube.innertube
 
-import com.pebblify.youtube.BuildConfig
 import com.pebblify.youtube.network.ProxyAwareClient
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -47,13 +46,13 @@ object DeviceSignIn {
     private val mediaType = "application/json".toMediaType()
 
     val isConfigured: Boolean
-        get() = BuildConfig.YOUTUBE_OAUTH_CLIENT_ID.isNotBlank()
+        get() = OAuthConfig.isConfigured
 
     /** Asks YouTube for a code to show the reader. Null when the credentials are not set. */
     fun requestCode(deviceId: String): DeviceCode? {
         if (!isConfigured) return null
         val body =
-            """{"client_id":"${BuildConfig.YOUTUBE_OAUTH_CLIENT_ID}",""" +
+            """{"client_id":"${OAuthConfig.clientId}",""" +
                 """"device_id":"$deviceId",""" +
                 """"device_model":"$DEVICE_MODEL","scope":"$SCOPE"}"""
         val request =
@@ -91,8 +90,8 @@ object DeviceSignIn {
     fun pollToken(deviceCode: String): String? {
         if (!isConfigured) return null
         val body =
-            """{"code":"$deviceCode","client_id":"${BuildConfig.YOUTUBE_OAUTH_CLIENT_ID}",""" +
-                """"client_secret":"${BuildConfig.YOUTUBE_OAUTH_CLIENT_SECRET}",""" +
+            """{"code":"$deviceCode","client_id":"${OAuthConfig.clientId}",""" +
+                """"client_secret":"${OAuthConfig.clientSecret}",""" +
                 """"grant_type":"$GRANT_DEVICE"}"""
         val request =
             Request
@@ -113,8 +112,8 @@ object DeviceSignIn {
     /** Trades the refresh token for an access token, the way the TV client does. */
     private fun exchangeRefreshToken(refreshToken: String): String? {
         val body =
-            """{"refresh_token":"$refreshToken","client_id":"${BuildConfig.YOUTUBE_OAUTH_CLIENT_ID}",""" +
-                """"client_secret":"${BuildConfig.YOUTUBE_OAUTH_CLIENT_SECRET}",""" +
+            """{"refresh_token":"$refreshToken","client_id":"${OAuthConfig.clientId}",""" +
+                """"client_secret":"${OAuthConfig.clientSecret}",""" +
                 """"grant_type":"$GRANT_REFRESH"}"""
         val request =
             Request

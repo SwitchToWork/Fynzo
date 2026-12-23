@@ -35,9 +35,20 @@ class DeviceSignInViewModel
         val state: StateFlow<DeviceSignInState> = _state.asStateFlow()
 
         init {
+            start()
+        }
+
+        /**
+         * Runs the device-code flow: ask for a code, show it, poll until it is approved.
+         *
+         * Called once when the screen is created and again after a client is pasted, which is why it
+         * is a function rather than the body of `init`.
+         */
+        fun start() {
             viewModelScope.launch {
+                _state.value = DeviceSignInState(status = "Asking YouTube for a code…")
                 if (!DeviceSignIn.isConfigured) {
-                    _state.value = DeviceSignInState(status = "Sign-in is not configured in this build.")
+                    _state.value = DeviceSignInState(status = "No OAuth client on this device yet.")
                     return@launch
                 }
                 val device =

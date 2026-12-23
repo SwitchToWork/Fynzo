@@ -28,6 +28,9 @@ object TvRoutes {
     const val ARTIST_ITEMS_PARAMS_ARG = "params"
     const val ARTIST_ITEMS = "artistItems/{$ARTIST_ITEMS_CHANNEL_ARG}/{$ARTIST_ITEMS_BROWSE_ARG}?params={$ARTIST_ITEMS_PARAMS_ARG}"
 
+    /** The device-code sign-in, which a TV has to reach without a browser. */
+    const val SIGN_IN = "signIn"
+
     const val HISTORY = "history"
 
     const val DOWNLOADS = "downloads"

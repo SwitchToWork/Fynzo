@@ -100,6 +100,11 @@ private fun TvSettings(
         SettingsHost(
             start = start,
             onExit = { navController.popBackStack() },
+            // Both of the account page's sign-in paths land on the TV's own device-code screen: the
+            // phone's WebView flow has nothing to open here, and the no-op defaults were why the
+            // button appeared to do nothing at all on a television.
+            onOpenSignIn = { navController.navigate(TvRoutes.SIGN_IN) },
+            onOpenDeviceSignIn = { navController.navigate(TvRoutes.SIGN_IN) },
             onOpenDonations = { navController.navigate(TvRoutes.DONATIONS) },
             onOpenRecap = { navController.navigate(RecapRoutes.stats()) },
             onOpenUpdate = { navController.navigate(UPDATE_ROUTE) },

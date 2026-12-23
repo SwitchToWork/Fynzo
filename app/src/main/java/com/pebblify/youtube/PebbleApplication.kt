@@ -166,6 +166,9 @@ class PebbleApplication :
     override fun onCreate() {
         ProfileWebView.applySuffix(this)
         super.onCreate()
+        // A client pasted on the sign-in screen is in place before anything asks whether sign-in is
+        // configured, so the device-code flow is available on the first screen that needs it.
+        com.pebblify.youtube.data.account.OAuthStore.load(this)
         // A sheet re-anchored mid-animation (a menu that became shorter than half the window) throws
         // AnchoredDraggableUninitializedException with this on; off, M3 places it a frame later (#2065).
         ComposeMaterial3Flags.isAnchoredDraggableComponentsStrictOffsetCheckEnabled = false

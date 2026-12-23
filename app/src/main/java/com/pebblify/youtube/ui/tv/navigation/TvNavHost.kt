@@ -35,6 +35,7 @@ import com.pebblify.youtube.ui.tv.components.TvScreenFrame
 import com.pebblify.youtube.ui.tv.screens.TvHomeScreen
 import com.pebblify.youtube.ui.tv.screens.TvLibraryScreen
 import com.pebblify.youtube.ui.tv.screens.TvSearchScreen
+import com.pebblify.youtube.ui.tv.screens.TvSignInScreen
 import com.pebblify.youtube.ui.tv.screens.TvSubscriptionsScreen
 
 /** Top-level TV navigation graph plus detail routes (channel, …). */
@@ -70,6 +71,9 @@ fun TvNavHost(
         startDestination = startRoute,
         modifier = modifier,
     ) {
+        composable(TvRoutes.SIGN_IN) {
+            TvSignInScreen(onClose = { navController.popBackStack() })
+        }
         composable(PebbleTab.Home.route) {
             TvHomeScreen(
                 viewModel = homeViewModel,
