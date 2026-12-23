@@ -54,6 +54,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun TvSignInScreen(
     onClose: () -> Unit,
+    onOpenWebSignIn: () -> Unit = {},
     viewModel: DeviceSignInViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -86,6 +87,19 @@ fun TvSignInScreen(
                 text = stringResource(R.string.account_sign_in),
                 style = MaterialTheme.typography.headlineMedium,
             )
+
+            // The phone's own path, offered first: Google's page in a WebView, then the session it
+            // leaves behind. A TV remote is a poor keyboard, so the code stays underneath it.
+            if (!state.signedIn && configured) {
+                Button(
+                    onClick = onOpenWebSignIn,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Sign in with Google") }
+                Text(
+                    text = "Opens Google's page on this screen. A remote is slow to type on — the code below is the same sign-in with a phone.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
 
             when {
                 state.signedIn -> {

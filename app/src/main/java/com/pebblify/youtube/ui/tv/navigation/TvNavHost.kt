@@ -72,7 +72,15 @@ fun TvNavHost(
         modifier = modifier,
     ) {
         composable(TvRoutes.SIGN_IN) {
-            TvSignInScreen(onClose = { navController.popBackStack() })
+            TvSignInScreen(
+                onClose = { navController.popBackStack() },
+                onOpenWebSignIn = { navController.navigate(TvRoutes.SIGN_IN_WEB) },
+            )
+        }
+        // Deliberately not inside TvScreenFrame: the login page is a WebView and wants every pixel,
+        // the way it has all of them on a phone.
+        composable(TvRoutes.SIGN_IN_WEB) {
+            com.pebblify.youtube.ui.screens.account.YoutubeLoginScreen(onClose = { navController.popBackStack() })
         }
         composable(PebbleTab.Home.route) {
             TvHomeScreen(

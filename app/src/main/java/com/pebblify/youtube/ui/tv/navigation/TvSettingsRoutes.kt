@@ -103,7 +103,9 @@ private fun TvSettings(
             // Both of the account page's sign-in paths land on the TV's own device-code screen: the
             // phone's WebView flow has nothing to open here, and the no-op defaults were why the
             // button appeared to do nothing at all on a television.
-            onOpenSignIn = { navController.navigate(TvRoutes.SIGN_IN) },
+            // Same split as the phone: "Sign in" is Google's page in a WebView, and the device-code
+            // flow is the second entry. Both used to be no-ops here, which is why a TV showed nothing.
+            onOpenSignIn = { navController.navigate(TvRoutes.SIGN_IN_WEB) },
             onOpenDeviceSignIn = { navController.navigate(TvRoutes.SIGN_IN) },
             onOpenDonations = { navController.navigate(TvRoutes.DONATIONS) },
             onOpenRecap = { navController.navigate(RecapRoutes.stats()) },

@@ -204,6 +204,11 @@ fun YoutubeLoginScreen(
             modifier = Modifier.fillMaxSize(),
             factory = { context ->
                 WebView(context).apply {
+                    // A television drives this page with a D-pad, so the view itself has to hold
+                    // focus and pass the arrows on; without it the page renders and ignores the remote.
+                    isFocusable = true
+                    isFocusableInTouchMode = true
+                    requestFocus()
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
                     CookieManager.getInstance().setAcceptCookie(true)

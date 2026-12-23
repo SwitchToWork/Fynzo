@@ -28,7 +28,10 @@ object TvRoutes {
     const val ARTIST_ITEMS_PARAMS_ARG = "params"
     const val ARTIST_ITEMS = "artistItems/{$ARTIST_ITEMS_CHANNEL_ARG}/{$ARTIST_ITEMS_BROWSE_ARG}?params={$ARTIST_ITEMS_PARAMS_ARG}"
 
-    /** The device-code sign-in, which a TV has to reach without a browser. */
+    /** The same WebView sign-in the phone uses: Google's own page, then the session it leaves. */
+    const val SIGN_IN_WEB = "signInWeb"
+
+    /** The device-code sign-in, for a remote and a phone in the reader's hand. */
     const val SIGN_IN = "signIn"
 
     const val HISTORY = "history"
