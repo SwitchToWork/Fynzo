@@ -25,6 +25,18 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
 }
 
+// kcef asks for JOGL 2.5.0, which is not on Maven Central (the JogAmp repository that has it is not
+// reachable from the build). 2.6.0 is on Central and is the same API — the embedded browser's GL
+// bridge is the only thing that uses it.
+configurations.all {
+    resolutionStrategy {
+        force(
+            "org.jogamp.gluegen:gluegen-rt:2.6.0",
+            "org.jogamp.jogl:jogl-all:2.6.0",
+        )
+    }
+}
+
 compose.desktop {
     application {
         mainClass = "com.pebblify.desktop.MainKt"
