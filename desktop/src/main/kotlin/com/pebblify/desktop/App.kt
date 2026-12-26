@@ -1,5 +1,6 @@
 package com.pebblify.desktop
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.multiplatform.webview.web.WebView
@@ -56,20 +58,33 @@ private enum class Tab(val label: String, val icon: ImageVector) {
 /**
  * PebbleTube on a desktop.
  *
- * The same language as the phone and the TV: a wash behind everything, flat white slabs at a wide
- * radius, one accent, and a rail instead of a tab bar because a window is wide. Search is YouTube's
- * own endpoint; a result opens in the browser, because a desktop video surface is its own project
- * and a fake one would be worse than none.
+ * Home is YouTube's own feed, Search is its search — both read through the same InnerTube endpoint
+ * the app uses. Subscriptions and Library are the real YouTube pages in the embedded browser, which
+ * is also where signing in happens: Google's page, the same way the TV signs in. Picking any video
+ * plays it here, in the app.
  */
 @Composable
 fun PebbleApp() {
     var tab by remember { mutableStateOf(Tab.Home) }
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<VideoItem>>(emptyList()) }
+    var home by remember { mutableStateOf<List<VideoItem>>(emptyList()) }
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf<VideoItem?>(null) }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        busy = true
+        status = "Loading the feed…"
+        runCatching { InnerTube.home() }
+            .onSuccess { found ->
+                home = found
+                status = if (found.isEmpty()) "The feed came back empty." else ""
+            }
+            .onFailure { error -> status = error.message ?: "Could not reach YouTube." }
+        busy = false
+    }
 
     fun runSearch(text: String) {
         if (text.isBlank() || busy) return
@@ -100,23 +115,29 @@ fun PebbleApp() {
             Rail(current = tab, onSelect = { tab = it })
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 when (tab) {
-                    Tab.Search, Tab.Home -> SearchScreen(
-                        tab = tab,
+                    Tab.Home -> FeedScreen(
+                        title = "Home",
+                        videos = home,
+                        status = status,
+                        busy = busy,
+                        onPlay = { playing = it },
+                    )
+                    Tab.Search -> SearchScreen(
                         query = query,
                         onQuery = { query = it },
                         onSearch = { runSearch(query) },
                         results = results,
                         status = status,
                         busy = busy,
-                        onPlay = { video -> playing = video },
+                        onPlay = { playing = it },
                     )
-                    Tab.Subscriptions -> Placeholder(
+                    Tab.Subscriptions -> WebPage(
                         title = "Subscriptions",
-                        body = "Signing in on the desktop is not in this build. Search works without an account.",
+                        url = "https://www.youtube.com/feed/subscriptions",
                     )
-                    Tab.Library -> Placeholder(
+                    Tab.Library -> WebPage(
                         title = "Library",
-                        body = "History and playlists need the account, which this build does not sign in to yet.",
+                        url = "https://www.youtube.com/feed/library",
                     )
                 }
             }
@@ -154,8 +175,28 @@ private fun Rail(current: Tab, onSelect: (Tab) -> Unit) {
 }
 
 @Composable
+private fun FeedScreen(
+    title: String,
+    videos: List<VideoItem>,
+    status: String,
+    busy: Boolean,
+    onPlay: (VideoItem) -> Unit,
+) {
+    Column(Modifier.fillMaxSize().padding(horizontal = Pebble.gutter, vertical = 18.dp)) {
+        Text(title, style = PebbleType.title, color = Pebble.ink)
+        if (status.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text(status, style = PebbleType.caption, color = Pebble.muted)
+        }
+        Spacer(Modifier.height(14.dp))
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(videos, key = { it.id }) { video -> VideoRow(video, onPlay) }
+        }
+    }
+}
+
+@Composable
 private fun SearchScreen(
-    tab: Tab,
     query: String,
     onQuery: (String) -> Unit,
     onSearch: () -> Unit,
@@ -165,7 +206,7 @@ private fun SearchScreen(
     onPlay: (VideoItem) -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = Pebble.gutter, vertical = 18.dp)) {
-        Text(if (tab == Tab.Home) "PebbleTube" else "Search", style = PebbleType.title, color = Pebble.ink)
+        Text("Search", style = PebbleType.title, color = Pebble.ink)
         Spacer(Modifier.height(14.dp))
         Row(
             Modifier
@@ -221,20 +262,37 @@ private fun VideoRow(video: VideoItem, onPlay: (VideoItem) -> Unit) {
             .padding(Pebble.cardPad),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val thumb = rememberThumb(video.thumbnail)
         Box(
             Modifier
-                .size(56.dp)
-                .clip(CircleShape)
+                .width(160.dp)
+                .height(90.dp)
+                .clip(RoundedCornerShape(Pebble.tileRadius))
                 .background(Pebble.soft),
             contentAlignment = Alignment.Center,
         ) {
-            Text("▶", style = PebbleType.row, color = Pebble.accentDeep)
+            if (thumb != null) {
+                Image(bitmap = thumb, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            }
+            if (video.length.isNotBlank()) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color(0xCC000000))
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                ) {
+                    Text(video.length, style = PebbleType.caption, color = Color.White)
+                }
+            }
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(video.title, style = PebbleType.row, color = Pebble.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(2.dp))
             Text(
-                listOf(video.channel, video.views, video.length).filter { it.isNotBlank() }.joinToString(" · "),
+                listOf(video.channel, video.views).filter { it.isNotBlank() }.joinToString(" · "),
                 style = PebbleType.caption,
                 color = Pebble.muted,
                 maxLines = 1,
@@ -244,12 +302,21 @@ private fun VideoRow(video: VideoItem, onPlay: (VideoItem) -> Unit) {
     }
 }
 
+/** A real YouTube page in the embedded browser — and, for Subscriptions, where signing in happens. */
 @Composable
-private fun Placeholder(title: String, body: String) {
+private fun WebPage(title: String, url: String) {
     Column(Modifier.fillMaxSize().padding(horizontal = Pebble.gutter, vertical = 18.dp)) {
         Text(title, style = PebbleType.title, color = Pebble.ink)
         Spacer(Modifier.height(10.dp))
-        Text(body, style = PebbleType.body, color = Pebble.muted)
+        Box(
+            Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(Pebble.cardRadius))
+                .background(Pebble.card),
+        ) {
+            val state = rememberWebViewState(url)
+            WebView(state = state, modifier = Modifier.fillMaxSize())
+        }
     }
 }
 
