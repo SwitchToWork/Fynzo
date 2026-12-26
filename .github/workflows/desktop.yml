@@ -1,0 +1,74 @@
+name: Build desktop
+
+# Builds the desktop app for Windows and Linux on every push to the desktop branch, and on demand.
+# One app image per OS is enough to run it: the Compose Desktop runtime is bundled into the image.
+
+on:
+  push:
+    branches: [ desktop ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: Linux
+            artifact: pebbletube-linux
+            path: desktop/build/compose/binaries/main/app
+          - os: windows-latest
+            name: Windows
+            artifact: pebbletube-windows
+            path: desktop/build/compose/binaries/main/app
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        shell: bash
+        run: chmod +x gradlew
+
+      - name: Assemble the desktop app image
+        shell: bash
+        run: ./gradlew :desktop:createDistributable --stacktrace --console=plain
+
+      - name: Upload the app image
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload the build report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}-report
+          path: |
+            desktop/build/reports/**
+          if-no-files-found: ignore
+          retention-days: 7

@@ -128,3 +128,23 @@ client that came from the build always takes precedence.
 `.github/workflows/build-apk.yml` builds the release APK on every push to `main` and on demand
 (Actions → Build APK → Run workflow). The artifact is `PebbleTube-1.0.4-final`, containing one
 universal APK so there is nothing to install twice.
+
+
+---
+
+## Desktop (Windows and Linux)
+
+The `desktop` branch carries PebbleTube for the desktop, built with Compose Multiplatform.
+
+```bash
+./gradlew :desktop:createDistributable   # the app image, in desktop/build/compose/binaries/main/app
+./gradlew :desktop:run                   # run it from the tree
+```
+
+`.github/workflows/desktop.yml` builds the app image on both Windows and Linux on every push to
+`desktop` and uploads `pebbletube-linux` and `pebbletube-windows` as artifacts.
+
+What it does today: browse and search YouTube through its own InnerTube endpoint, in the Pebble
+language — a wash behind everything, flat white slabs, one accent, a rail on the left. Picking a
+result opens the video in the system browser. Signing in, subscriptions, history and playlists are
+not in this first cut.

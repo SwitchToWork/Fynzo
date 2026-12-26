@@ -1,0 +1,252 @@
+package com.pebblify.desktop
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Subscriptions
+import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import java.awt.Desktop
+import java.net.URI
+
+private enum class Tab(val label: String, val icon: ImageVector) {
+    Home("Home", Icons.Rounded.Home),
+    Search("Search", Icons.Rounded.Search),
+    Subscriptions("Subscriptions", Icons.Rounded.Subscriptions),
+    Library("Library", Icons.Rounded.VideoLibrary),
+}
+
+/**
+ * PebbleTube on a desktop.
+ *
+ * The same language as the phone and the TV: a wash behind everything, flat white slabs at a wide
+ * radius, one accent, and a rail instead of a tab bar because a window is wide. Search is YouTube's
+ * own endpoint; a result opens in the browser, because a desktop video surface is its own project
+ * and a fake one would be worse than none.
+ */
+@Composable
+fun PebbleApp() {
+    var tab by remember { mutableStateOf(Tab.Home) }
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<VideoItem>>(emptyList()) }
+    var status by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    fun runSearch(text: String) {
+        if (text.isBlank() || busy) return
+        busy = true
+        status = "Searching…"
+        scope.launch {
+            runCatching { InnerTube.search(text.trim()) }
+                .onSuccess { found ->
+                    results = found
+                    status = if (found.isEmpty()) "Nothing found for “${text.trim()}”." else "${found.size} results"
+                }
+                .onFailure { error -> status = error.message ?: "Could not reach YouTube." }
+            busy = false
+        }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Pebble.bgTop, Pebble.bg, Pebble.bg))),
+    ) {
+        Row(Modifier.fillMaxSize()) {
+            Rail(current = tab, onSelect = { tab = it })
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                when (tab) {
+                    Tab.Search, Tab.Home -> SearchScreen(
+                        tab = tab,
+                        query = query,
+                        onQuery = { query = it },
+                        onSearch = { runSearch(query) },
+                        results = results,
+                        status = status,
+                        busy = busy,
+                    )
+                    Tab.Subscriptions -> Placeholder(
+                        title = "Subscriptions",
+                        body = "Signing in on the desktop is not in this build. Search works without an account.",
+                    )
+                    Tab.Library -> Placeholder(
+                        title = "Library",
+                        body = "History and playlists need the account, which this build does not sign in to yet.",
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Rail(current: Tab, onSelect: (Tab) -> Unit) {
+    Column(
+        Modifier
+            .width(220.dp)
+            .fillMaxHeight()
+            .padding(horizontal = 14.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text("PebbleTube", style = PebbleType.heading, color = Pebble.ink, modifier = Modifier.padding(start = 10.dp, bottom = 10.dp))
+        Tab.entries.forEach { entry ->
+            val selected = entry == current
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(Pebble.tileRadius))
+                    .background(if (selected) Pebble.soft else Color.Transparent)
+                    .clickable { onSelect(entry) }
+                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(entry.icon, entry.label, tint = if (selected) Pebble.accentDeep else Pebble.muted, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(12.dp))
+                Text(entry.label, style = PebbleType.row, color = if (selected) Pebble.accentDeep else Pebble.ink)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchScreen(
+    tab: Tab,
+    query: String,
+    onQuery: (String) -> Unit,
+    onSearch: () -> Unit,
+    results: List<VideoItem>,
+    status: String,
+    busy: Boolean,
+) {
+    Column(Modifier.fillMaxSize().padding(horizontal = Pebble.gutter, vertical = 18.dp)) {
+        Text(if (tab == Tab.Home) "PebbleTube" else "Search", style = PebbleType.title, color = Pebble.ink)
+        Spacer(Modifier.height(14.dp))
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(Pebble.pillRadius))
+                .background(Pebble.chip)
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Search, null, tint = Pebble.muted, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(10.dp))
+            Box(Modifier.weight(1f)) {
+                if (query.isEmpty()) Text("Search YouTube", style = PebbleType.body, color = Pebble.muted)
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQuery,
+                    singleLine = true,
+                    textStyle = PebbleType.body.copy(color = Pebble.ink),
+                    cursorBrush = SolidColor(Pebble.accent),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(Pebble.pillRadius))
+                    .background(if (busy) Pebble.hair else Pebble.accent)
+                    .clickable(enabled = !busy) { onSearch() }
+                    .padding(horizontal = 18.dp, vertical = 8.dp),
+            ) {
+                Text(if (busy) "Searching…" else "Search", style = PebbleType.pill, color = Pebble.onAccent)
+            }
+        }
+        if (status.isNotBlank()) {
+            Spacer(Modifier.height(10.dp))
+            Text(status, style = PebbleType.caption, color = Pebble.muted)
+        }
+        Spacer(Modifier.height(14.dp))
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(results, key = { it.id }) { video -> VideoRow(video) }
+        }
+    }
+}
+
+@Composable
+private fun VideoRow(video: VideoItem) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Pebble.cardRadius))
+            .background(Pebble.card)
+            .clickable { openInBrowser(video.id) }
+            .padding(Pebble.cardPad),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(56.dp)
+                .clip(CircleShape)
+                .background(Pebble.soft),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("▶", style = PebbleType.row, color = Pebble.accentDeep)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(video.title, style = PebbleType.row, color = Pebble.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                listOf(video.channel, video.views, video.length).filter { it.isNotBlank() }.joinToString(" · "),
+                style = PebbleType.caption,
+                color = Pebble.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Placeholder(title: String, body: String) {
+    Column(Modifier.fillMaxSize().padding(horizontal = Pebble.gutter, vertical = 18.dp)) {
+        Text(title, style = PebbleType.title, color = Pebble.ink)
+        Spacer(Modifier.height(10.dp))
+        Text(body, style = PebbleType.body, color = Pebble.muted)
+    }
+}
+
+/** Opens the video in the reader's own browser: a real player, not a canvas pretending to be one. */
+private fun openInBrowser(videoId: String) {
+    runCatching {
+        if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(URI("https://www.youtube.com/watch?v=$videoId"))
+    }
+}

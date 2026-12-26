@@ -29,3 +29,4 @@ dependencyResolutionManagement {
 rootProject.name = "PebbleTube"
 include(":app")
 include(":benchmark")
+include(":desktop")
