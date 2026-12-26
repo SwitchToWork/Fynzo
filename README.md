@@ -144,7 +144,9 @@ The `desktop` branch carries PebbleTube for the desktop, built with Compose Mult
 `.github/workflows/desktop.yml` builds the app image on both Windows and Linux on every push to
 `desktop` and uploads `pebbletube-linux` and `pebbletube-windows` as artifacts.
 
-What it does today: browse and search YouTube through its own InnerTube endpoint, in the Pebble
-language — a wash behind everything, flat white slabs, one accent, a rail on the left. Picking a
-result opens the video in the system browser. Signing in, subscriptions, history and playlists are
-not in this first cut.
+What it does today: search YouTube through its own InnerTube endpoint, in the Pebble language — a
+wash behind everything, flat white slabs, one accent, a rail on the left. Picking a result plays the
+video **in the app**, in an embedded Chromium (JCEF), with a Back that returns to the results.
+
+The first run downloads the Chromium runtime (~100 MB) into the user's cache — that is JCEF, not the
+app. Signing in, subscriptions, history and playlists are not in this cut yet.

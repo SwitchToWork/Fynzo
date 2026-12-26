@@ -16,6 +16,8 @@ dependencies {
     implementation(compose.material3)
     implementation(compose.materialIconsExtended)
     implementation(libs.kotlinx.coroutines.swing)
+    // An embedded Chromium for the player: YouTube needs a browser engine, and this one is real.
+    implementation(libs.compose.webview.desktop)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)

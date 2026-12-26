@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Subscriptions
@@ -41,9 +42,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.multiplatform.webview.web.WebView
+import com.multiplatform.webview.web.rememberWebViewState
 import kotlinx.coroutines.launch
-import java.awt.Desktop
-import java.net.URI
 
 private enum class Tab(val label: String, val icon: ImageVector) {
     Home("Home", Icons.Rounded.Home),
@@ -67,6 +68,7 @@ fun PebbleApp() {
     var results by remember { mutableStateOf<List<VideoItem>>(emptyList()) }
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf<VideoItem?>(null) }
     val scope = rememberCoroutineScope()
 
     fun runSearch(text: String) {
@@ -89,6 +91,11 @@ fun PebbleApp() {
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(Pebble.bgTop, Pebble.bg, Pebble.bg))),
     ) {
+        val nowPlaying = playing
+        if (nowPlaying != null) {
+            PlayerScreen(video = nowPlaying, onBack = { playing = null })
+            return@Box
+        }
         Row(Modifier.fillMaxSize()) {
             Rail(current = tab, onSelect = { tab = it })
             Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -101,6 +108,7 @@ fun PebbleApp() {
                         results = results,
                         status = status,
                         busy = busy,
+                        onPlay = { video -> playing = video },
                     )
                     Tab.Subscriptions -> Placeholder(
                         title = "Subscriptions",
@@ -154,6 +162,7 @@ private fun SearchScreen(
     results: List<VideoItem>,
     status: String,
     busy: Boolean,
+    onPlay: (VideoItem) -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = Pebble.gutter, vertical = 18.dp)) {
         Text(if (tab == Tab.Home) "PebbleTube" else "Search", style = PebbleType.title, color = Pebble.ink)
@@ -196,19 +205,19 @@ private fun SearchScreen(
         }
         Spacer(Modifier.height(14.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(results, key = { it.id }) { video -> VideoRow(video) }
+            items(results, key = { it.id }) { video -> VideoRow(video, onPlay) }
         }
     }
 }
 
 @Composable
-private fun VideoRow(video: VideoItem) {
+private fun VideoRow(video: VideoItem, onPlay: (VideoItem) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Pebble.cardRadius))
             .background(Pebble.card)
-            .clickable { openInBrowser(video.id) }
+            .clickable { onPlay(video) }
             .padding(Pebble.cardPad),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -244,9 +253,50 @@ private fun Placeholder(title: String, body: String) {
     }
 }
 
-/** Opens the video in the reader's own browser: a real player, not a canvas pretending to be one. */
-private fun openInBrowser(videoId: String) {
-    runCatching {
-        if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(URI("https://www.youtube.com/watch?v=$videoId"))
+/**
+ * The player: the video, in the app.
+ *
+ * YouTube will only play inside a browser engine, so this embeds one — the same Chromium the desktop
+ * already has via JCEF. The embed URL is the plainest way to hand a video to it: no page chrome, no
+ * recommendations, just the video and its own controls. Back returns to the results without losing
+ * them.
+ */
+@Composable
+private fun PlayerScreen(video: VideoItem, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal = Pebble.gutter, vertical = 16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(Pebble.pillRadius))
+                    .background(Pebble.chip)
+                    .clickable(onClick = onBack)
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.ArrowBack, "Back", tint = Pebble.ink, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Back", style = PebbleType.pill, color = Pebble.ink)
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(video.title, style = PebbleType.row, color = Pebble.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    listOf(video.channel, video.views).filter { it.isNotBlank() }.joinToString(" · "),
+                    style = PebbleType.caption,
+                    color = Pebble.muted,
+                    maxLines = 1,
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Box(
+            Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(Pebble.cardRadius))
+                .background(Color.Black),
+        ) {
+            val state = rememberWebViewState("https://www.youtube.com/embed/${video.id}?autoplay=1&rel=0")
+            WebView(state = state, modifier = Modifier.fillMaxSize())
+        }
     }
 }
