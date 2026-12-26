@@ -10,6 +10,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -99,7 +100,12 @@ object InnerTube {
         return out
     }
 
-    private fun JsonObject.obj(key: String): JsonObject? = this[key]?.let { runCatching { it.jsonObject }.getOrNull() }
-    private fun JsonObject.arr(key: String) = this[key]?.let { runCatching { it.jsonArray }.getOrNull() }.orEmpty()
-    private fun JsonObject.primitive(key: String): String? = this[key]?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
+    // These read a JSON tree without a schema: any node may be an object, an array or a leaf, and a
+    // missing one is null rather than an exception.
+    private fun JsonElement.obj(key: String): JsonObject? = (this as? JsonObject)?.get(key)?.let { runCatching { it.jsonObject }.getOrNull() }
+
+    private fun JsonElement.arr(key: String): List<JsonElement> = (this as? JsonObject)?.get(key)?.let { runCatching { it.jsonArray.toList() }.getOrNull() }.orEmpty()
+
+    private fun JsonElement.primitive(key: String): String? =
+        (this as? JsonObject)?.get(key)?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
 }
